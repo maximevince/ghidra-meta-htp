@@ -1,6 +1,6 @@
 # DAB reception on FS2340 V4.5.13. Names are descriptive, except dabphyTask and
 # DAB_PHYInit, which the firmware prints. The hardware interface is described in
-# docs/FS2340_HARDWARE.md, "DAB and FM". SCP = signal conditioning processor,
+# docs/FS2340_HARDWARE.md of metaemu, "DAB and FM". SCP = signal conditioning processor,
 # MCP = modulation coprocessor.
 func	b1937120	dab_mode_enter	T0 radio mode 1 (DAB), called by b1936cfc.
 func	b1937154	radio_setup_enter	T0 radio mode 2: jumps to the set-up overlay oly4.

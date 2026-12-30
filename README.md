@@ -1,29 +1,39 @@
 # Ghidra module for the Imagination META HTP
 
 Disassembler and decompiler support for the CPU of the FS2340, plus a script
-that builds a Ghidra program from the decoded firmware. Written for Ghidra 12.2.
+that builds a Ghidra program from the decoded firmware, and annotations of the
+firmware of the Kenwood CR-ST100S (V4.5.13). Written for Ghidra 12.2.
+
+The FS2340 (Venice X) is a radio module of Frontier Silicon. Its firmware is
+decoded by the emulator [metaemu](https://github.com/maximevince/metaemu/tree/fs2340),
+branch `fs2340`, where this module started. No firmware is included here.
 
 ## Install
 
-The module lives in `ghidra/META`. Link or copy it into the user's extension
+The module lives in `META`. Link or copy it into the user's extension
 directory; the Ghidra installation is not touched:
 
     mkdir -p ~/.config/ghidra/ghidra_12.2_DEV/Extensions
-    ln -s "$PWD/ghidra/META" ~/.config/ghidra/ghidra_12.2_DEV/Extensions/META
+    ln -s "$PWD/META" ~/.config/ghidra/ghidra_12.2_DEV/Extensions/META
 
 The directory name is `ghidra_VERSION_RELEASE` from Help > About. Restart Ghidra.
 It compiles `meta.slaspec` when the language is first used, so the module
 directory must be writable. To compile by hand:
 
-    /opt/ghidra/support/sleigh ghidra/META/data/languages/meta.slaspec
+    /opt/ghidra/support/sleigh META/data/languages/meta.slaspec
 
 To leave the normal settings alone, set `XDG_CONFIG_HOME` to another directory
 for both the link and the Ghidra command.
 
 ## Import the firmware
 
+In a checkout of metaemu:
+
     cargo build --release -p metaemu-cli
     target/release/metaemu-cli export-ghidra UPDATE.isu.bin --out EXPORT
+
+Then:
+
     mkdir -p PROJECT_DIR
     /opt/ghidra/support/analyzeHeadless PROJECT_DIR fs2340 \
         -import EXPORT/fs2340.map -loader BinaryLoader -processor META:LE:32:HTP \
@@ -88,13 +98,15 @@ to it.
 
 ## Check
 
-    ghidra/tools/check.sh EXPORT WORK_DIR [STATE_TRACE]
+    METAEMU=PATH tools/check.sh EXPORT WORK_DIR [STATE_TRACE]
 
-compares every instruction of the listing with the binutils disassembler in
-`xtask/`. With a state trace it also runs the p-code of each traced instruction
-and compares registers, flags, next PC and memory accesses with the emulator.
-To record a trace, apply `ghidra/tools/state-trace.patch` to a scratch copy of
-the source tree, build it, and run `run-fs2340` with `ST=trace.txt`.
+compares every instruction of the listing with the binutils disassembler, which
+is in `xtask/` of metaemu (`METAEMU`, default `../metaemu`). With a state trace it
+also runs the p-code of each traced instruction and compares registers, flags,
+next PC and memory accesses with the emulator.
+To record a trace, apply `tools/state-trace.patch` to a scratch copy of
+metaemu at commit `22c7aba` (it does not fit newer versions), build it, and run
+`run-fs2340` with `ST=trace.txt`.
 
 `tools/scripts/CheckDecompiler.java` decompiles every function of an analysed
 program and lists the ones with warnings.
@@ -108,7 +120,7 @@ through pointers, which is most of the DAB overlay (`OLY5_code`).
 ## Shared, annotated project
 
 `tools/project.sh` keeps one analysed project that several people or agents can
-use at once, outside any worktree (`$FS2340_GHIDRA`, default
+use at once, outside any checkout (`$FS2340_GHIDRA`, default
 `WORKSPACE/work/ghidra`). Names, comments and prototypes live as text in
 `annotations/*.tsv`, applied by `tools/scripts/ApplyAnnotations.java`, so the
 analysis is rebuildable and reviewable in git.
@@ -123,7 +135,7 @@ analysis is rebuildable and reviewable in git.
 
 `apply` takes a lock; `query`, `run` and `dump` work on a throwaway copy so any
 number run together. A copy of the language module is kept per module version,
-so a worktree with a different module does not disturb the shared project.
+so a checkout with a different module does not disturb the shared project.
 Nothing is written to the user's own Ghidra settings.
 
 `annotations/*.tsv` lines are `KIND<TAB>ADDRESS<TAB>NAME<TAB>TEXT`:

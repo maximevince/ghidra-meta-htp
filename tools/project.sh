@@ -2,7 +2,7 @@
 # Shared Ghidra project of the FS2340 firmware, for several people or agents.
 #
 #   project.sh build                 create and analyse the project (3 minutes)
-#   project.sh apply                 put ghidra/annotations/*.tsv into it
+#   project.sh apply                 put annotations/*.tsv into it
 #   project.sh query OUT COMMAND...  look things up, see tools/scripts/Query.java
 #   project.sh run SCRIPT ARG...     run any script on a private copy
 #   project.sh dump                  refresh the text dump in WORKSPACE/work/ghidra/text
@@ -20,11 +20,11 @@ if [ -z "${FS2340_GHIDRA:-}" ]; then
   [ "$up" != / ] || { echo "set FS2340_GHIDRA to the shared directory" >&2; exit 1; }
   FS2340_GHIDRA=$up/work/ghidra
 fi
-root=$FS2340_GHIDRA
+root=$(realpath -m "$FS2340_GHIDRA")  # Ghidra refuses paths with ".."
 ghidra=${GHIDRA_HOME:-/opt/ghidra}
 mkdir -p "$root"
 
-# A copy of the language module per version, so that worktrees with a different
+# A copy of the language module per version, so that checkouts with a different
 # module do not disturb each other.
 settings() {
   local sum
@@ -56,7 +56,7 @@ private_copy() {
 cmd=${1:-help}; [ $# -gt 0 ] && shift
 case $cmd in
   build)
-    [ -d "$root/export" ] || { echo "first run: metaemu-cli export-ghidra UPDATE.isu.bin --out $root/export" >&2; exit 1; }
+    [ -d "$root/export" ] || { echo "first run, with the emulator metaemu: metaemu-cli export-ghidra UPDATE.isu.bin --out $root/export" >&2; exit 1; }
     settings
     exec 9>"$root/project.lock"; flock 9
     [ ! -e "$root/project" ] || { echo "$root/project exists; move it away first" >&2; exit 1; }

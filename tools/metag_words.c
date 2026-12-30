@@ -1,6 +1,6 @@
-/* Disassemble META words with the binutils printer in xtask/metag-dis.c.
+/* Disassemble META words with the binutils printer in xtask/metag-dis.c of metaemu.
    Reads "PC WORD" pairs in hex, writes "PC WORD PREFIX|NAME|OPERANDS".
-   Build: cc -w -I DIR_WITH_EMPTY_HEADERS -o metag_words metag_words.c
+   Build: cc -w -I DIR_WITH_EMPTY_HEADERS -I METAEMU/xtask -o metag_words metag_words.c
    tools/check.sh creates the header stubs. */
 #include <stdarg.h>
 #include <stdio.h>
@@ -29,8 +29,8 @@ bfd_getl32 (const bfd_byte *p)
   return p[0] | p[1] << 8 | p[2] << 16 | (unsigned int) p[3] << 24;
 }
 
-#include "../../xtask/metag.h"
-#include "../../xtask/metag-dis.c"
+#include "metag.h"
+#include "metag-dis.c"
 
 static char line[512];
 static unsigned int current;

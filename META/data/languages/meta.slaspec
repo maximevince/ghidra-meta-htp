@@ -2,7 +2,7 @@
 #
 # MiniM code is loaded at its execution addresses with every compact
 # instruction already expanded to the 32-bit word it stands for (see
-# ghidra/README.md). The context bit `wide` marks instructions that take
+# README.md). The context bit `wide` marks instructions that take
 # 8 bytes of PC space instead of 4.
 
 define endian=little;

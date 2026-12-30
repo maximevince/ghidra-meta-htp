@@ -4,6 +4,8 @@
 #
 # usage: check.sh EXPORT_DIR WORK_DIR [STATE_TRACE]
 #
+# Needs a checkout of the emulator metaemu for the binutils disassembler in its
+# xtask directory: METAEMU, default ../metaemu next to this repository.
 # Uses its own Ghidra settings in WORK_DIR. GHIDRA_HOME defaults to /opt/ghidra.
 set -eu
 export_dir=$(realpath "$1")
@@ -11,23 +13,29 @@ mkdir -p "$2"
 work=$(realpath "$2")
 trace=${3:+$(realpath "$3")}
 here=$(dirname "$(realpath "$0")")
+metaemu=$(realpath "${METAEMU:-$here/../../metaemu}")
+[ -f "$metaemu/xtask/metag-dis.c" ] || { echo "set METAEMU to a checkout of metaemu" >&2; exit 1; }
 ghidra=${GHIDRA_HOME:-/opt/ghidra}
 
 version=$(sed -n 's/^application.version=//p' "$ghidra/Ghidra/application.properties")
 release=$(sed -n 's/^application.release.name=//p' "$ghidra/Ghidra/application.properties")
 export XDG_CONFIG_HOME="$work/config" XDG_CACHE_HOME="$work/cache"
-extensions="$XDG_CONFIG_HOME/ghidra/ghidra_${version}_$release/Extensions"
-mkdir -p "$extensions" "$XDG_CACHE_HOME" "$work/include/opcode" "$work/project"
-ln -sfn "$here/../META" "$extensions/META"
+mkdir -p "$XDG_CACHE_HOME" "$work/include/opcode" "$work/project"
+# Below /tmp, Ghidra puts the user name in front of its directory name.
+for name in ghidra "$(id -un)-ghidra"; do
+	extensions="$XDG_CONFIG_HOME/$name/ghidra_${version}_$release/Extensions"
+	mkdir -p "$extensions"
+	ln -sfn "$here/../META" "$extensions/META"
+done
 
 for header in sysdep.h disassemble.h opintl.h opcode/metag.h; do
 	: > "$work/include/$header"
 done
-${CC:-cc} -w -I "$work/include" -o "$work/metag_words" "$here/metag_words.c"
+${CC:-cc} -w -I "$work/include" -I "$metaemu/xtask" -o "$work/metag_words" "$here/metag_words.c"
 
 headless() {
 	"$ghidra/support/analyzeHeadless" "$work/project" check "$@" > "$work/headless.log" 2>&1 || true
-	if grep -E 'ERROR (REPORT|Abort)' "$work/headless.log"; then exit 1; fi
+	if grep -E 'ERROR (REPORT|Abort)|^Exception in thread' "$work/headless.log"; then exit 1; fi
 	sed -n 's/^INFO  \([A-Za-z0-9]*\.java> .*\) (GhidraScript).*/\1/p' "$work/headless.log"
 }
 

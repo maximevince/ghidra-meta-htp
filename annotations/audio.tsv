@@ -1,6 +1,6 @@
 # Audio output on FS2340 V4.5.13 (customisation 0082). Names are descriptive,
 # except audevtEventHandler, which the firmware prints. The register maps are
-# described in metaemu-core/src/peripherals/fs2340_audio.rs.
+# described in metaemu-core/src/peripherals/fs2340_audio.rs of metaemu.
 func	b193a4d0	i2s_out_isr	I2S out interrupt (line 82): FIFO underrun, status 0x02013a88, clear 0x02013a90.
 func	b193a564	i2s_out_start	Starts I2S out (0x02013a00) and its transfer queue (list DMA channel 0).
 func	b193a96c	i2s_out_write	Queues sample buffers for I2S out.
