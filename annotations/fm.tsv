@@ -1,0 +1,24 @@
+# FM reception on FS2340 V4.5.13, overlay 6. Names are descriptive. The interface
+# to the coprocessor (MCP) is described in docs/FS2340_HARDWARE.md of metaemu, "FM".
+func	OLY6_code:b7031da0	fm_on_tuner_event	Callback of the driver: event 6/7 station lost, 6/8 station received (opens the soft mute), 4/10 search found one, 4/0x1a search ended.
+func	OLY6_code:b703114c	fm_mute_filter	One-pole low pass, fm_mute_filter(state, sample, strength): strength 1 passes the sound, 12 nearly mutes it.
+func	OLY6_code:b70311c0	fm_mute_step	Moves the strength of the soft mute one step towards its argument.
+func	OLY6_code:b703359c	fm_sound_task	Message loop: takes finished sound buffers, multiplies by 3 (e28a0bd0), applies the soft mute and passes them on.
+func	OLY6_code:b70310b0	fm_next_buffer	Next of four sound buffers of 0xf00 bytes in the radio memory.
+func	OLY6_code:b7033f48	fm_on_buffer_done	Sends a finished sound buffer (48000 Hz) to fm_sound_task.
+func	OLY6_code:b7034374	fm_signal_strength	Signal strength in tenths of dBm from power and gains, in e28a0c70.
+func	OLY6_code:b7037a40	fm_on_power	SCP power measurement: digital gain, inverse to the level.
+func	OLY6_code:b703a224	fm_read_status	Copies the 34 items of a status record into the reception state e28a0ce8.
+func	OLY6_code:b703a400	fm_decide_stereo	Pilot level against 300000 (on) and 100000 (off).
+func	OLY6_code:b703a864	fm_state_to_result	State 0x300 is a received station; in a search the result of fm_judge_station.
+func	OLY6_code:b703a930	fm_report	Fills the event for fm_on_tuner_event.
+func	OLY6_code:b703bdb4	fm_judge_station	Search criteria over 23 records after a delay: 1 wait, 2 station, 3 none.
+func	OLY6_code:b703c884	rds_collect_bits	Collects 26 bits.
+func	OLY6_code:b703fe2c	rds_decode_bit	Syndrome and block synchronisation of RDS, bit by bit.
+func	OLY6_code:b7039604	fm_on_rds	Takes up to two records of 8 bits from queue 0x1d6b.
+func	OLY6_code:b703975c	fm_on_status	Takes a status record (queue 0x1d00) and sends the next control record (0x1c60).
+func	OLY6_code:b7039da4	fm_on_level	Takes a record of queue 0x1d8b: pilot level and state.
+func	OLY6_code:b703e728	mcp_queue_put	mcp_queue_put(queue, record): five items describe a queue: data, record length, MCP position, CPU position, size.
+func	OLY6_code:b703e87c	mcp_queue_get	mcp_queue_get(queue, record): 0 if it is empty.
+func	OLY6_code:b703e960	mcp_address_to_item	Address in a window of the radio memory to the number of the MCP item.
+func	OLY6_code:b7040a30	fm_set_mixer	Mixer frequency, SCP +0x100 and +0x104.
